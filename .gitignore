@@ -1,0 +1,6 @@
+.env
+hf-cache/
+.DS_Store
+webui/assets/*.png
+webui/assets/*.jpg
+webui/assets/*.jpeg

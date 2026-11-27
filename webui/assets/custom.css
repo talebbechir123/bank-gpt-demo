@@ -1,0 +1,13 @@
+img[src*="favicon.png"] {
+  width: 64px !important;
+  height: 64px !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+}
+:has(> img[src*="favicon.png"]) {
+  width: auto !important;
+  height: auto !important;
+  min-width: 64px !important;
+  overflow: visible !important;
+}

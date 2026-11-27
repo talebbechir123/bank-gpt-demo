@@ -1,0 +1,35 @@
+services:
+  vllm:
+    image: vllm/vllm-openai:latest
+    restart: unless-stopped
+    ipc: host
+    ports: ["127.0.0.1:8000:8000"]
+    command: >
+      --model ${MODEL} --served-model-name bank-llm
+      --max-model-len 32768 --gpu-memory-utilization 0.90
+      --api-key ${VLLM_API_KEY}
+    volumes: ["./hf-cache:/root/.cache/huggingface"]
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: all, capabilities: [gpu]}]
+  webui:
+    build: ./webui
+    restart: unless-stopped
+    environment:
+      - OPENAI_API_BASE_URL=http://vllm:8000/v1
+      - OPENAI_API_KEY=${VLLM_API_KEY}
+      - ENABLE_OLLAMA_API=false
+      - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY}
+      - DEFAULT_USER_ROLE=pending
+    volumes: ["webui-data:/app/backend/data"]
+    depends_on: [vllm]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: ["DOMAIN=${DOMAIN}"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy-data:/data"]
+volumes:
+  webui-data:
+  caddy-data:
